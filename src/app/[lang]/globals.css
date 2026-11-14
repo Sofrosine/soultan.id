@@ -563,3 +563,64 @@ main { min-height: 60vh; }
   transition: transform .2s ease, opacity .3s ease;
   pointer-events: none;
 }
+
+/* ============================================================
+   Ocean homepage — a 3D dive behind the content (components/ocean).
+   Everything is scoped to pages that render .ocean-bg.
+   ============================================================ */
+.ocean-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+.ocean-bg.is-ready { opacity: 1; }
+.ocean-bg canvas { display: block; }
+
+body:has(.ocean-bg) {
+  --paper: oklch(0.22 0.045 240);
+  --paper-2: oklch(0.26 0.045 238 / 0.6);
+  --paper-3: oklch(0.32 0.05 232 / 0.55);
+  --rule: oklch(0.92 0.02 210 / 0.18);
+  --rule-2: oklch(0.92 0.02 210 / 0.34);
+  --ink: oklch(0.97 0.01 90);
+  --ink-2: oklch(0.89 0.015 210);
+  --ink-3: oklch(0.78 0.02 210);
+  --ink-4: oklch(0.64 0.02 215);
+  --accent: oklch(0.74 0.14 35);
+  --accent-2: oklch(0.68 0.15 35);
+  --accent-soft: oklch(0.86 0.07 40);
+  --glass: oklch(0.17 0.04 245 / 0.55);
+  /* Shown until the scene is ready, and instead of it without WebGL or with reduced motion. */
+  background: linear-gradient(to bottom, #3f8fc2 0, #5cc8cc 14%, #1f7a8c 34%, #0b2545 68%, #050a1a 100%);
+}
+body:has(.ocean-bg)::before { display: none; }
+
+body:has(.ocean-bg) .nav { background: oklch(0.17 0.04 245 / 0.35); }
+body:has(.ocean-bg) .nav-scrolled { background: var(--glass); }
+body:has(.ocean-bg) .nav-link:hover { background: oklch(0.92 0.02 210 / 0.1); }
+
+body:has(.ocean-bg) .hero { text-shadow: 0 2px 28px oklch(0.2 0.06 245 / 0.55); }
+
+/* Text-heavy sections float over the water as glass panels, with open sea between them. */
+body:has(.ocean-bg) :is(.about, .skills, .exp, .featured) {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--rule);
+  border-radius: 24px;
+  margin: 0 auto 22vh;
+}
+body:has(.ocean-bg) .about { margin-top: 30vh; }
+body:has(.ocean-bg) .featured { padding-bottom: 60px; }
+@media (max-width: 760px) {
+  body:has(.ocean-bg) :is(.about, .skills, .exp, .featured) { border-radius: 16px; margin: 0 10px 16vh; }
+}
+
+body:has(.ocean-bg) .footer {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--rule);
+  color: var(--ink-2);
+}
+body:has(.ocean-bg) .footer-mark,
+body:has(.ocean-bg) .footer-col a:hover { color: var(--ink); }
+body:has(.ocean-bg) :is(.footer-tag) { color: var(--ink-2); }
+body:has(.ocean-bg) :is(.footer-h, .footer-bottom) { color: var(--ink-3); }
+body:has(.ocean-bg) .footer-rule { background: var(--rule); }

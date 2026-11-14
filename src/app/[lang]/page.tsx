@@ -3,6 +3,7 @@ import About from '@/components/sections/About';
 import Skills from '@/components/sections/Skills';
 import Experience from '@/components/sections/Experience';
 import FeaturedWork from '@/components/sections/FeaturedWork';
+import OceanBackground from '@/components/ocean/OceanBackground';
 import { getDictionary } from '@/i18n';
 import type { Locale } from '@/i18n/config';
 import { getExperiences, getProjects, getSkillGroups } from '@/lib/localized';
@@ -18,6 +19,7 @@ export default async function Home({ params }: Props) {
     const { lede, ...hero } = t.hero;
     return (
         <>
+            <OceanBackground />
             <Hero
                 t={hero}
                 lede={lede(getYearsOfExperience())}
