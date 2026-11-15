@@ -301,93 +301,69 @@ export type ExperienceText = {
 /** Keyed by `company|duration` as written in `data.ts`. */
 export const experiencesId: Record<string, ExperienceText> = {
     'Yindjin Genggam Bersama|Jan 2025 — Present': {
-        location: 'Indonesia (Remote)',
+        location: 'Indonesia',
         type: 'Kontrak',
         duration: 'Jan 2025 — Sekarang',
         description: [
-            'Mengembangkan layanan Java untuk menangani callback dari payment gateway, memproses event callback, dan meneruskan pembaruannya ke Solace untuk dipakai layanan lain.',
-            'Membangun job rekonsiliasi berbasis cron dan penanganan pembayaran sebagian agar database tetap sinkron dengan data callback dari payment gateway.',
+            'Membangun layanan backend yang memproses callback payment gateway untuk pembelian di aplikasi skala enterprise, menangani jutaan transaksi per hari dan meneruskan event pembayaran ke Solace untuk sistem lain.',
+            'Membangun job rekonsiliasi berbasis cron dan penanganan pembayaran sebagian agar jutaan transaksi harian tetap konsisten antara database dan payment gateway.',
             'Membangun alat AI yang memvalidasi database koordinat pelanggan sebuah perusahaan pakan dengan citra satelit, memakai vision model untuk membedakan kandang unggas dan kolam budidaya dari bangunan biasa dan lahan pertanian, lewat pipeline citra multi-skala dan prompt yang terukur serta berversi.',
         ],
     },
     'Gani.ai|Jun 2025 — Jun 2026': {
-        location: 'Indonesia (Remote)',
+        location: 'Indonesia',
         type: 'Kontrak',
         duration: 'Jun 2025 — Jun 2026',
         description: [
-            'Membangun fitur chat AI dengan streaming real-time dan Contract Lifecycle Management (CLM), sehingga konsultasi hukum dengan asisten AI berjalan mulus.',
-            'Mengembangkan fitur chat dengan dokumen, termasuk penyusunan dokumen dengan AI, review dokumen di dalam chat, dan document canvas untuk alur kerja dokumen hukum dari awal sampai akhir.',
-            'Bekerja sama dengan tim Backend dan AI untuk mengintegrasikan berbagai kemampuan AI, agar informasi hukum tersampaikan dengan akurat dan mudah diakses di seluruh fitur platform.',
+            'Membangun fitur chat AI dengan streaming real-time dan Contract Lifecycle Management (CLM) yang dipakai 1000+ pengguna untuk konsultasi hukum.',
+            'Mengembangkan fitur chat dengan dokumen, termasuk penyusunan dokumen dengan AI, review di dalam chat, dan document canvas, untuk ribuan dokumen per bulan.',
         ],
     },
     'Hyperhire|Nov 2024 — Apr 2025': {
-        location: 'Seoul, Korea Selatan (Remote)',
+        location: 'Korea Selatan',
         type: 'Kontrak',
         duration: 'Nov 2024 — Apr 2025',
         description: [
-            'Mengembangkan dashboard kepatuhan internal untuk klien hukum skala enterprise dalam mengelola perkara, sehingga pelacakan kasus dan pelaporannya lebih ringkas.',
-            'Membangun platform komunitas ala Reddit untuk penggemar kripto, lengkap dengan diskusi real-time, kurasi konten, dan fitur yang mendorong interaksi.',
-            'Menyelesaikan proyek dengan tenggat yang sangat ketat, konsisten tepat waktu tanpa mengorbankan kualitas kode maupun fungsinya.',
+            'Mengembangkan dashboard kepatuhan internal untuk klien hukum skala enterprise dalam mengelola perkara, sehingga pelacakan kasus dan pelaporan di platform kepatuhan lebih ringkas.',
+            'Membangun platform komunitas ala Reddit untuk penggemar kripto, dengan diskusi real-time dan kurasi konten.',
+            'Menyelesaikan 2 proyek dalam 4 bulan, semuanya tepat waktu meski tenggatnya ketat.',
         ],
     },
     'ATech Solution Limited|Sep 2023 — Dec 2024': {
-        location: 'Hong Kong (Remote)',
+        location: 'Hong Kong',
         type: 'Full-time',
         duration: 'Sep 2023 — Des 2024',
         description: [
-            'Mengembangkan sistem keamanan penting dengan AWS Cognito dan Lambda, memastikan autentikasi yang aman dan andal.',
-            'Menyelesaikan proyek-proyek kunci: Authentication Security, Vulnerability Scanning, Log Search System, dan template CI/CD.',
-            'Mempelajari dan langsung menerapkan fitur-fitur AWS tingkat lanjut sambil merilis fitur penting dengan tenggat yang sangat ketat.',
+            'Membangun sistem autentikasi dan keamanan dengan AWS Cognito dan Lambda yang melindungi ribuan akun pengguna.',
+            'Memimpin 4 proyek kunci: Authentication Security, Vulnerability Scanning, Log Search System, dan template CI/CD yang dipakai puluhan tim.',
+            'Membangun sistem pencarian log yang memangkas waktu investigasi insiden dari 2 jam menjadi 15 menit.',
         ],
     },
     'Dagangan Indonesia|Dec 2020 — Sep 2023': {
-        location: 'Yogyakarta (Remote)',
+        location: 'Indonesia',
         type: 'Full-time',
         duration: 'Des 2020 — Sep 2023',
         description: [
-            'Mengembangkan dan mengoptimalkan aplikasi mobile dengan React Native, melayani ribuan pedagang di pedesaan di seluruh Indonesia.',
-            'Memimpin deploy ke Play Store dan build production, memastikan siklus rilis yang lancar dan aplikasi yang stabil.',
-            'Merilis fitur Payment System, Event Tracking, A/B Testing, dan In-App Update yang mendorong pertumbuhan bisnis dan retensi pengguna.',
-        ],
-    },
-    'Self-employed|Apr 2020 — Present': {
-        location: 'Remote',
-        type: 'Per proyek',
-        duration: 'Apr 2020 — Sekarang',
-        description: [
-            'Bekerja sama dengan beragam klien untuk merancang dan membangun aplikasi web dan mobile dengan Next.js, Nuxt.js, React Native, dan Go.',
-            'Mengelola siklus proyek secara penuh, dari pengumpulan kebutuhan, pengembangan, sampai deploy, termasuk menerapkan alur CI/CD dengan Docker dan GitHub Actions.',
+            'Mengembangkan dan mengoptimalkan aplikasi mobile yang melayani 100.000+ pedagang di pedesaan di lebih dari 15 provinsi.',
+            'Memimpin banyak rilis Play Store dan build production, menjaga crash-free rate di atas 99,5%.',
+            'Merilis fitur Payment System, Event Tracking, A/B Testing, dan In-App Update, sehingga pedagang bisa membayar di dalam aplikasi dan tim produk punya data untuk menjalankan eksperimen.',
         ],
     },
     'Gomodo Technologies|Feb 2020 — Nov 2020': {
-        location: 'Yogyakarta',
+        location: 'Indonesia',
         type: 'Full-time',
         duration: 'Feb 2020 — Nov 2020',
-        description: [
-            'Ikut mengembangkan fitur frontend dan merawat produk web yang berfokus pada pengguna untuk klien e-commerce B2B.',
-        ],
+        description: [],
     },
 };
 
 /** Experience fields that are not prose but still read differently in Indonesian. */
-export const experienceCompanyId: Record<string, string> = {
-    'Self-employed': 'Mandiri',
-};
+export const experienceCompanyId: Record<string, string> = {};
 
 export const skillGroupsId: Record<string, { group: string; items?: Record<string, string> }> = {
+    Languages: { group: 'Bahasa Pemrograman' },
     Frameworks: { group: 'Framework' },
-    Languages: { group: 'Bahasa' },
-    'AI / LLM': {
-        group: 'AI / LLM',
-        items: {
-            'RAG pipelines': 'Pipeline RAG',
-            'Vector DBs': 'Vector database',
-            'OpenAI / Anthropic APIs': 'API OpenAI / Anthropic',
-        },
-    },
-    Data: { group: 'Data' },
-    Infra: { group: 'Infrastruktur' },
-    Practice: { group: 'Praktik' },
+    Platforms: { group: 'Platform' },
 };
 
 export type PostText = {

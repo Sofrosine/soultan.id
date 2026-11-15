@@ -8,8 +8,8 @@ export const shared = {
     uViewportH: { value: 800 },
 };
 
-/** Sun position in sky-pano.webp: image center, just above the horizon (+X in world space). */
-export const SUN_DIR = new THREE.Vector3(1, 0.03, 0).normalize();
+/** Sun position in sky-pano.webp (image center, ~5° up once the horizon shift in equirectUv applies), +X in world. */
+export const SUN_DIR = new THREE.Vector3(1, 0.09, 0).normalize();
 
 /** Water color the camera sees at each depth, taken from the concept art. */
 const DEPTH_STOPS: [number, THREE.Color][] = [
@@ -36,19 +36,28 @@ uniform float uFogDensity;
 float depthLight(float y) { return mix(1.0, 0.15, smoothstep(-4.0, -120.0, y)); }
 // Same, plus the slight blue-green cast water gives warm colors a few meters down.
 vec3 waterLight(float y) { return mix(vec3(1.0), vec3(0.82, 0.96, 1.0), smoothstep(-2.0, -20.0, y)) * depthLight(y); }
+// Only the stretch of the view ray that runs under water is foggy, so the reef seen from above the surface
+// and the reef seen from below it look like the same water.
 float fogAmount(vec3 world) {
-    float d = length(world - cameraPosition) * uFogDensity;
-    return 1.0 - exp(-d * d);
+    float d = length(world - cameraPosition);
+    float camDepth = -cameraPosition.y;
+    float depth = -world.y;
+    float under = camDepth >= 0.0
+        ? (depth >= 0.0 ? d : d * camDepth / max(camDepth - depth, 1e-3))
+        : (depth > 0.0 ? d * depth / max(depth - camDepth, 1e-3) : 0.0);
+    float k = under * uFogDensity;
+    return 1.0 - exp(-k * k);
 }
 vec2 equirectUv(vec3 d) {
-    return vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31830988 + 0.5);
+    // sky-pano.webp paints its horizon 3.4° low (v = 0.481); shift it up to meet the sea.
+    return vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31830988 + 0.481);
 }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 `;
 
 export function makeSkyMaterial(sky: THREE.Texture) {
     return new THREE.ShaderMaterial({
-        uniforms: { uSky: { value: sky } },
+        uniforms: { ...shared, uSky: { value: sky } },
         vertexShader: /* glsl */ `
             varying vec3 vDir;
             void main() {
@@ -60,7 +69,10 @@ export function makeSkyMaterial(sky: THREE.Texture) {
             uniform sampler2D uSky;
             varying vec3 vDir;
             void main() {
-                gl_FragColor = vec4(texture2D(uSky, equirectUv(normalize(vDir))).rgb, 1.0);
+                vec3 d = normalize(vDir);
+                vec3 col = texture2D(uSky, equirectUv(d)).rgb;
+                // Below the far-horizon band the sky is only ever seen through the clear water, so show water there.
+                gl_FragColor = vec4(mix(col, uFogColor, smoothstep(-0.03, -0.07, d.y)), 1.0);
                 #include <colorspace_fragment>
             }`,
         side: THREE.BackSide,
@@ -74,7 +86,6 @@ export function makeWaterMaterial(sky: THREE.Texture) {
             ...shared,
             uSky: { value: sky },
             uSunDir: { value: SUN_DIR },
-            uDeep: { value: new THREE.Color('#14606f') },
             uShallow: { value: new THREE.Color('#9be7e3') },
         },
         vertexShader: /* glsl */ `
@@ -98,7 +109,6 @@ export function makeWaterMaterial(sky: THREE.Texture) {
             ${COMMON}
             uniform sampler2D uSky;
             uniform vec3 uSunDir;
-            uniform vec3 uDeep;
             uniform vec3 uShallow;
             varying vec3 vWorld;
             varying vec3 vNormal;
@@ -109,17 +119,24 @@ export function makeWaterMaterial(sky: THREE.Texture) {
                 float alpha = 1.0;
                 // Decide by camera side, not face: far-off wave crests show back faces at grazing angles.
                 if (cameraPosition.y > 0.0) {
-                    // Seen from above: reflect the painted sky, fade out so the pano's own sea takes over far away.
+                    // Seen from above: clear where you look down (the reef shows through), a mirror of the sky at
+                    // grazing angles, and faded far away so the pano's own sea takes over.
                     vec3 r = reflect(-v, n);
                     r.y = abs(r.y);
                     float fres = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
-                    col = mix(uDeep, texture2D(uSky, equirectUv(r)).rgb, fres);
+                    col = mix(uFogColor, texture2D(uSky, equirectUv(r)).rgb, fres);
                     col += vec3(1.0, 0.8, 0.55) * pow(max(dot(r, uSunDir), 0.0), 300.0) * 3.0;
-                    alpha = 1.0 - smoothstep(90.0, 220.0, length(cameraPosition - vWorld));
+                    alpha = mix(0.35, 1.0, fres) * (1.0 - smoothstep(90.0, 220.0, length(cameraPosition - vWorld)));
                 } else {
-                    // Seen from below: bright window straight up, mirror of the water at grazing angles.
-                    float up = -v.y + n.x * 0.15 + n.z * 0.15;
-                    col = mix(uFogColor * 1.15, uShallow * 1.4, smoothstep(0.55, 0.85, up));
+                    // Seen from below: the sky through a window overhead (Snell's window, widened past the true
+                    // 49 degrees so some sky shows even at the top of the forward view), bent by the waves and
+                    // tinted by the water; toward grazing angles the surface mirrors the water instead.
+                    vec3 d = -v;
+                    vec3 t = normalize(vec3(d.x + n.x * 0.35, max(d.y, 0.02), d.z + n.z * 0.35));
+                    float through = smoothstep(0.0, 0.45, d.y + (n.x + n.z) * 0.08);
+                    vec3 sky = texture2D(uSky, equirectUv(t)).rgb
+                        + vec3(1.0, 0.85, 0.6) * pow(max(dot(t, uSunDir), 0.0), 120.0) * 1.5;
+                    col = mix(uFogColor * 1.1, mix(uShallow * 1.1, sky, 0.7), through * 0.8);
                     col = mix(col, uFogColor, fogAmount(vWorld));
                 }
                 gl_FragColor = vec4(col, alpha);

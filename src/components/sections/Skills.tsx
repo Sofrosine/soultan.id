@@ -1,17 +1,11 @@
 import Reveal from '@/components/Reveal';
-import RichText from '@/components/RichText';
 import SectionLabel from '@/components/SectionLabel';
 import type { Dictionary } from '@/i18n';
 import type { SkillGroup } from '@/lib/data';
 
 const Skills = ({ t, groups }: { t: Dictionary['skills']; groups: SkillGroup[] }) => (
     <section id="skills" className="skills">
-        <SectionLabel
-            num="02"
-            kicker={t.kicker}
-            title={<RichText value={t.title} />}
-            lede={t.lede}
-        />
+        <SectionLabel num="02" title={t.title} />
 
         <div className="skills-grid">
             {groups.map((g, i) => (

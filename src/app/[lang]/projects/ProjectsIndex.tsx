@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import ProjectMedia from '@/components/ProjectMedia';
 import Reveal from '@/components/Reveal';
-import RichText from '@/components/RichText';
 import type { Dictionary } from '@/i18n';
 import { localePath, type Locale } from '@/i18n/config';
 import type { Project } from '@/lib/data';
@@ -20,9 +19,7 @@ const ProjectsIndex = ({ lang, t, root, kinds, projects }: Props) => {
         <section className="page">
             <div className="page-head">
                 <div className="mono dim crumbs">{root} / <span>{t.crumb}</span></div>
-                <Reveal as="h1" className="page-h">
-                    <RichText value={t.title} /><span className="dim">{t.titleDim}</span>
-                </Reveal>
+                <Reveal as="h1" className="page-h">{t.title}</Reveal>
                 <Reveal className="page-lede" delay={120}>
                     <p>{t.lede(projects.length)}</p>
                 </Reveal>
@@ -42,6 +39,7 @@ const ProjectsIndex = ({ lang, t, root, kinds, projects }: Props) => {
                                 background={p.mediaBg}
                                 alt={p.title}
                                 sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
+                                hoverPlay
                             />
                         </div>
                         <div className="proj-card-body">

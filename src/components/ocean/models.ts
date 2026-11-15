@@ -145,3 +145,30 @@ export function shellGeometry(
     for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 - p.getX(i) / width, 0.5 + p.getZ(i) / depth);
     return g;
 }
+
+/** Half of a giant clam: a shallow ribbed bowl opening up (+Y), hinge at -Z, radius 1. */
+export function clamValveGeometry() {
+    const g = new THREE.SphereGeometry(1, 48, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i);
+        const z = p.getZ(i);
+        // Wavy ribs fanning out from the hinge, deepest at the rim.
+        const rib = 1 + 0.08 * Math.cos(Math.atan2(x, z + 1) * 22) * Math.hypot(x, z);
+        p.setXYZ(i, x * rib, p.getY(i) * 0.4, z * rib);
+    }
+    g.translate(0, 0, 1); // hinge at the origin
+    g.computeVertexNormals();
+    return g;
+}
+
+/** An old admiralty anchor, ring at the top, about 4 tall. */
+export function anchorGeometry() {
+    const shank = new THREE.CylinderGeometry(0.13, 0.13, 3.4, 10);
+    const ring = new THREE.TorusGeometry(0.34, 0.08, 8, 20).translate(0, 2.0, 0);
+    const stock = new THREE.CylinderGeometry(0.09, 0.09, 2, 8).rotateX(Math.PI / 2).translate(0, 1.4, 0);
+    const arms = new THREE.TorusGeometry(1.15, 0.12, 8, 24, Math.PI).rotateZ(Math.PI).translate(0, -0.55, 0);
+    const fluke = (side: number) =>
+        new THREE.ConeGeometry(0.3, 0.7, 4).rotateZ(-side * 0.5).translate(side * 1.2, -0.3, 0);
+    return mergeGeometries([shank, ring, stock, arms, fluke(1), fluke(-1)]);
+}

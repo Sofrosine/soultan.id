@@ -2,7 +2,6 @@
 
 import { FormEvent, useState } from 'react';
 import Reveal from '@/components/Reveal';
-import RichText from '@/components/RichText';
 import type { Dictionary } from '@/i18n';
 
 type Props = { t: Dictionary['contact']; root: string };
@@ -27,9 +26,7 @@ const ContactView = ({ t, root }: Props) => {
         <section className="page">
             <div className="page-head">
                 <div className="mono dim crumbs">{root} / <span>{t.crumb}</span></div>
-                <Reveal as="h1" className="page-h">
-                    <RichText value={t.title} />
-                </Reveal>
+                <Reveal as="h1" className="page-h">{t.title}</Reveal>
                 <Reveal className="page-lede" delay={120}>
                     <p>{t.lede}</p>
                 </Reveal>

@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import HoverVideo from './HoverVideo';
 
 type Props = {
     /** Still used as the poster frame, the list thumbnail fallback, and for link previews. */
@@ -10,6 +11,8 @@ type Props = {
     alt: string;
     sizes: string;
     priority?: boolean;
+    /** Play the video only while its card is hovered or focused (the homepage, over the 3D scene). */
+    hoverPlay?: boolean;
 };
 
 /**
@@ -17,12 +20,14 @@ type Props = {
  * honest way to show them is a short screen recording — hence the video branch.
  * The container around this element supplies position/overflow; both branches fill it.
  */
-const ProjectMedia = ({ image, video, background, alt, sizes, priority }: Props) => {
+const ProjectMedia = ({ image, video, background, alt, sizes, priority, hoverPlay }: Props) => {
+    const style = background ? { objectFit: 'contain' as const, background } : undefined;
+    if (video && hoverPlay) return <HoverVideo src={video} poster={image} alt={alt} style={style} />;
     if (video) {
         return (
             <video
                 className="media-fill"
-                style={background ? { objectFit: 'contain', background } : undefined}
+                style={style}
                 src={video}
                 poster={image}
                 aria-label={alt}

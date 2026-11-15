@@ -219,7 +219,8 @@ main { min-height: 60vh; }
 .btn-ghost:hover { border-color: var(--ink); background: var(--paper-2); }
 .btn-block { display: flex; justify-content: center; width: 100%; }
 
-.hero-card { position: relative; }
+.hero-card { position: relative; max-width: 340px; margin-left: auto; }
+@media (max-width: 920px) { .hero-card { margin: 0; } }
 .hero-card-img {
   position: relative; width: 100%; aspect-ratio: 3 / 4;
   border: 1px solid var(--rule); border-radius: 6px; overflow: hidden;
@@ -278,6 +279,11 @@ main { min-height: 60vh; }
 .about-prose p { font-size: 17px; line-height: 1.65; color: var(--ink-2); margin: 0 0 18px; }
 .about-prose strong { color: var(--ink); font-weight: 600; }
 
+/* About without the side list: one column of prose. */
+.about-solo { grid-template-columns: 1fr; }
+.about-solo .about-prose { max-width: 72ch; }
+.about-solo .about-prose p:last-child { margin-bottom: 0; }
+
 .about-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
 .about-list li {
   display: flex; gap: 18px; padding: 22px 4px;
@@ -331,6 +337,7 @@ main { min-height: 60vh; }
 .exp-desc li { padding: 4px 0 4px 16px; position: relative; color: var(--ink-2); font-size: 14.5px; }
 .exp-desc li::before { content: '—'; position: absolute; left: 0; color: var(--ink-4); }
 .exp-tech { display: flex; flex-wrap: wrap; gap: 6px; }
+.exp-text { margin: 0; color: var(--ink-2); font-size: 14.5px; }
 
 .tag {
   display: inline-flex; align-items: center;
@@ -572,6 +579,30 @@ main { min-height: 60vh; }
 .ocean-bg.is-ready { opacity: 1; }
 .ocean-bg canvas { display: block; }
 
+/* Loading screen over the homepage until the dive is ready (OceanBackground). */
+.ocean-loader {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px;
+  overflow: hidden; color: oklch(0.97 0.02 85); text-align: center; padding: 0 24px;
+  background: radial-gradient(ellipse 120% 80% at 50% 0%, #3b8fb5 0%, #155177 42%, #0a2443 75%, #050d1f 100%);
+  transition: opacity 0.7s ease, visibility 0s linear 0.7s;
+}
+.ocean-loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+.ocean-loader-name { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 5.5vw, 72px); line-height: 1.05; }
+.ocean-loader-bar { width: min(240px, 60vw); height: 3px; border-radius: 3px; background: oklch(0.97 0.02 85 / 0.18); overflow: hidden; }
+.ocean-loader-bar span { display: block; height: 100%; background: oklch(0.97 0.05 85); transform-origin: left; transition: transform 0.3s ease; }
+.ocean-loader-label { margin: 0; color: oklch(0.9 0.03 210 / 0.8); font-size: 11px; }
+.ocean-loader-bubble {
+  position: absolute; bottom: -24px; width: 10px; height: 10px; border-radius: 50%;
+  border: 1.5px solid oklch(0.95 0.03 200 / 0.55); animation: loader-rise 5s linear infinite;
+}
+.ocean-loader-bubble:nth-child(2) { left: 18%; animation-delay: -1s; }
+.ocean-loader-bubble:nth-child(3) { left: 34%; width: 6px; height: 6px; animation-delay: -3.2s; animation-duration: 6s; }
+.ocean-loader-bubble:nth-child(4) { left: 63%; width: 14px; height: 14px; animation-delay: -2s; animation-duration: 7s; }
+.ocean-loader-bubble:nth-child(5) { left: 80%; width: 8px; height: 8px; animation-delay: -4s; }
+.ocean-loader-bubble:nth-child(6) { left: 49%; width: 5px; height: 5px; animation-delay: -0.5s; animation-duration: 4.5s; }
+@keyframes loader-rise { to { transform: translate3d(12px, -110vh, 0); } }
+@media (prefers-reduced-motion: reduce) { .ocean-loader-bubble { display: none; } }
+
 body:has(.ocean-bg) {
   --paper: oklch(0.22 0.045 240);
   --paper-2: oklch(0.26 0.045 238 / 0.6);
@@ -591,31 +622,59 @@ body:has(.ocean-bg) {
 }
 body:has(.ocean-bg)::before { display: none; }
 
-body:has(.ocean-bg) .nav { background: oklch(0.17 0.04 245 / 0.35); }
-body:has(.ocean-bg) .nav-scrolled { background: var(--glass); }
+/* No backdrop blur over the live scene (it would be redone every frame); a deeper tint instead. */
+body:has(.ocean-bg) .nav { background: oklch(0.17 0.04 245 / 0.5); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body:has(.ocean-bg) .nav-scrolled { background: oklch(0.15 0.04 245 / 0.82); }
 body:has(.ocean-bg) .nav-link:hover { background: oklch(0.92 0.02 210 / 0.1); }
 
 body:has(.ocean-bg) .hero { text-shadow: 0 2px 28px oklch(0.2 0.06 245 / 0.55); }
 
 /* Text-heavy sections float over the water as glass panels, with open sea between them. */
+/* A deeper tint instead of a backdrop blur: blurring the live scene behind a panel this size is redone
+   every frame and costs more than the whole 3D scene (measured: 60 fps without, 43-48 fps with). */
 body:has(.ocean-bg) :is(.about, .skills, .exp, .featured) {
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: oklch(0.17 0.04 245 / 0.74);
   border: 1px solid var(--rule);
   border-radius: 24px;
-  margin: 0 auto 22vh;
+  /* Clear of the screen edges at every width, lined up with the nav's content. */
+  max-width: min(var(--max), calc(100% - 2 * var(--pad)));
+  /* A glimpse of the sea between panels; the one long pause is the dive before About. */
+  margin: 0 auto 10vh;
 }
 body:has(.ocean-bg) .about { margin-top: 30vh; }
 body:has(.ocean-bg) .featured { padding-bottom: 60px; }
 @media (max-width: 760px) {
-  body:has(.ocean-bg) :is(.about, .skills, .exp, .featured) { border-radius: 16px; margin: 0 10px 16vh; }
+  body:has(.ocean-bg) :is(.about, .skills, .exp, .featured) { border-radius: 16px; max-width: calc(100% - 20px); margin: 0 auto 8vh; }
+}
+
+/* Moving between pages (PageFrame): the old page drifts off away from the direction of travel, the new one
+   drifts in along it, while the camera swims. 'down' = to a deeper page. */
+/* backwards, not both: once in, no transform is left behind to trap position:fixed children. */
+.page-frame.is-entering { animation: page-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.page-frame.is-leaving { animation: page-out 0.38s ease-in both; pointer-events: none; }
+.page-frame[data-dir='up'] { --drift: -7vh; }
+.page-frame { --drift: 7vh; }
+@keyframes page-in { from { opacity: 0; transform: translateY(var(--drift)); } }
+@keyframes page-out { to { opacity: 0; transform: translateY(calc(var(--drift) * -1)); } }
+@media (prefers-reduced-motion: reduce) { .page-frame.is-entering, .page-frame.is-leaving { animation: none; } }
+
+/* Work and Contact sit in the same sea: each page is one glass panel, like the homepage sections. */
+body:has(.ocean-bg) .page {
+  background: oklch(0.17 0.04 245 / 0.74);
+  border: 1px solid var(--rule);
+  border-radius: 24px;
+  max-width: min(var(--max), calc(100% - 2 * var(--pad)));
+  margin: 28px auto 10vh;
+  padding-top: clamp(24px, 3.2vw, 44px);
+}
+/* The panel's own padding is the top margin now; the head's extra gap would double it. */
+body:has(.ocean-bg) .page .page-head { padding-top: 0; }
+@media (max-width: 760px) {
+  body:has(.ocean-bg) .page { border-radius: 16px; max-width: calc(100% - 20px); margin: 16px auto 8vh; }
 }
 
 body:has(.ocean-bg) .footer {
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: oklch(0.13 0.035 245 / 0.9);
   border-top: 1px solid var(--rule);
   color: var(--ink-2);
 }

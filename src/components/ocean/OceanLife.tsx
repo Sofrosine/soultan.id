@@ -27,6 +27,7 @@ const SCHOOLS: { names: string[]; count: number; center: V3; spread: V3; axis: V
 ];
 
 const SPRITE_NAMES = [...new Set([...FLORA, ...SCHOOLS].flatMap((g) => g.names)), 'bubble-1'];
+export const LIFE_TEXTURES = SPRITE_NAMES.map((n) => `/ocean/sprites/${n}.webp`);
 
 function points(positions: number[], data: number[], material: THREE.ShaderMaterial) {
     const g = new THREE.BufferGeometry();
@@ -38,7 +39,7 @@ function points(positions: number[], data: number[], material: THREE.ShaderMater
 }
 
 export default function OceanLife({ lite }: { lite: boolean }) {
-    const textures = useLoader(THREE.TextureLoader, SPRITE_NAMES.map((n) => `/ocean/sprites/${n}.webp`));
+    const textures = useLoader(THREE.TextureLoader, LIFE_TEXTURES);
 
     const group = useMemo(() => {
         const tex = Object.fromEntries(SPRITE_NAMES.map((n, i) => {
@@ -104,7 +105,7 @@ export default function OceanLife({ lite }: { lite: boolean }) {
         for (let i = 0; i < 2400 * density; i++) {
             const t = r();
             if (i % 6 === 0) glowPos.push(92 + r() * 50, THREE.MathUtils.lerp(ABYSS_Y + 2, -40, r() ** 2), 25 - r() * 120);
-            else glowPos.push(92 + t * 70 + spread(), ABYSS_Y + 29 + Math.sin(t * 5 + 1) * 6 + spread(), -28 + Math.sin(t * 7) * 12 + spread());
+            else glowPos.push(92 + t * 70 + spread(), ABYSS_Y + 15 + Math.sin(t * 5 + 1) * 6 + spread(), -28 + Math.sin(t * 7) * 12 + spread());
             glowData.push(0.3 + r() * 0.7, r());
         }
         g.add(points(glowPos, glowData, makeParticleMaterial({ color: '#5EF2FF' })));

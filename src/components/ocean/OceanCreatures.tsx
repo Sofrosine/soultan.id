@@ -10,6 +10,9 @@ import {
     makeCreatureMaterial, makeGlassMaterial, makeGroundMaterial, makeJellyMaterial, makeParticleMaterial, makeRayMaterial,
 } from './shaders';
 import { rng } from './terrain';
+import { BOTTLE_SPOT, projectSpot } from './anchors';
+
+export const CREATURE_TEXTURES = ['/ocean/sprites/manta-top.webp', '/ocean/sprites/turtle-top.webp'];
 
 const aspect = (t: THREE.Texture) => (t.image as HTMLImageElement).width / (t.image as HTMLImageElement).height;
 
@@ -35,7 +38,7 @@ function Manta({ tex }: { tex: THREE.Texture }) {
         makeCreatureMaterial(tex, { flapStart: 0.6, flapAmp: 0.45, flapSpeed: 1.3, flapWave: 0.45, belly: '#e6ecf2' }),
     ), [tex]);
     // Glides through the deep blue zone, clear of the camera's descent (z ≈ 6..20).
-    useCircling(mesh, [112, -40, -12], 16, 0.12, -0.25);
+    useCircling(mesh, [112, -40, -16], 16, 0.12, -0.25);
     return <primitive object={mesh} />;
 }
 
@@ -64,19 +67,21 @@ function Jellies() {
         const bell = jellyBellGeometry();
         const bellMat = makeJellyMaterial('#ff9e70');
         const tentacleMat = makeJellyMaterial('#ffbf96', true);
-        JELLIES.forEach(([x, y, z, s], i) => {
+        // Project jellyfish barely bob, so the cards pinned to them stay readable.
+        const spots = [...JELLIES.map((j) => [...j, 1.2]), ...[0, 1, 2, 3].map((i) => [...projectSpot(i), 1.1, 0.25])];
+        spots.forEach(([x, y, z, s, bob], i) => {
             const j = new THREE.Group();
             j.add(new THREE.Mesh(bell, bellMat), new THREE.LineSegments(jellyTentacleGeometry(i + 1), tentacleMat));
             j.position.set(x, y, z);
             j.scale.setScalar(s);
-            j.userData.y = y;
+            j.userData = { y, bob };
             g.add(j);
         });
         return g;
     }, []);
     useFrame(({ clock }) => {
         group.children.forEach((j, i) => {
-            j.position.y = j.userData.y + Math.sin(clock.elapsedTime * 0.25 + i) * 1.2;
+            j.position.y = j.userData.y + Math.sin(clock.elapsedTime * 0.25 + i) * j.userData.bob;
         });
     });
     return <primitive object={group} />;
@@ -104,7 +109,7 @@ function Bottle({ caustics }: { caustics: THREE.Texture }) {
     }, [caustics]);
     useFrame(({ clock }) => {
         const t = clock.elapsedTime;
-        group.position.set(101, -113 + Math.sin(t * 0.6) * 0.35, -14);
+        group.position.set(BOTTLE_SPOT[0], BOTTLE_SPOT[1] + Math.sin(t * 0.6) * 0.35, BOTTLE_SPOT[2]);
         group.rotation.set(Math.sin(t * 0.4) * 0.15, t * 0.15, Math.sin(t * 0.5) * 0.1);
     });
     return <primitive object={group} />;
@@ -125,7 +130,7 @@ function GodRays() {
 }
 
 export default function OceanCreatures({ caustics }: { caustics: THREE.Texture }) {
-    const [manta, turtle] = useLoader(THREE.TextureLoader, ['/ocean/sprites/manta-top.webp', '/ocean/sprites/turtle-top.webp']);
+    const [manta, turtle] = useLoader(THREE.TextureLoader, CREATURE_TEXTURES);
     useMemo(() => {
         manta.colorSpace = turtle.colorSpace = THREE.SRGBColorSpace;
     }, [manta, turtle]);

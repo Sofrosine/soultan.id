@@ -6,6 +6,8 @@ import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import RouteProgress from '@/components/RouteProgress';
+import OceanBackground from '@/components/ocean/OceanBackground';
+import PageFrame from '@/components/PageFrame';
 import { getYearsOfExperience } from '@/lib/experience';
 import { alternates, baseUrl, isLocale, locales, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n';
@@ -101,12 +103,13 @@ export default async function RootLayout({ children, params }: Props) {
       className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} scroll-smooth`}
     >
       <body>
+        <OceanBackground name={dict.meta.siteName} label={dict.loader.label} />
         <Suspense fallback={null}>
           <RouteProgress />
         </Suspense>
         <div className="app">
           <Header lang={lang} t={dict.nav} />
-          <main>{children}</main>
+          <main><PageFrame>{children}</PageFrame></main>
           <Footer t={dict.footer} />
         </div>
       </body>
