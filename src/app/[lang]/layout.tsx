@@ -7,6 +7,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import RouteProgress from '@/components/RouteProgress';
 import Intro from '@/components/Intro';
+import Paint from '@/components/Paint';
 import { getYearsOfExperience } from '@/lib/experience';
 import { alternates, baseUrl, isLocale, locales, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n';
@@ -101,7 +102,7 @@ export default async function RootLayout({ children, params }: Props) {
         </Suspense>
         <div className="app">
           <Header lang={lang} t={dict.nav} />
-          <main>{children}</main>
+          <main><Paint />{children}</main>
           <Footer t={dict.footer} />
         </div>
       </body>

@@ -131,7 +131,7 @@ const en = {
         direct: 'Direct',
         location: 'Yogyakarta · Remote',
         rights: (year: number) => `© ${year} Soultan Muhammad Albar — All rights reserved.`,
-        version: 'v3.0 · Black & white',
+        version: 'v3.1 · Black, white & paint',
     },
 };
 

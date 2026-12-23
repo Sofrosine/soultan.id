@@ -126,7 +126,7 @@ const id: Dictionary = {
         direct: 'Langsung',
         location: 'Yogyakarta · Remote',
         rights: (year: number) => `© ${year} Soultan Muhammad Albar — Hak cipta dilindungi.`,
-        version: 'v3.0 · Hitam putih',
+        version: 'v3.1 · Hitam, putih & cat',
     },
 };
 

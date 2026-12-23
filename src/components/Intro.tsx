@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { HIDDEN, makeLayers, outline } from './drips';
 import { buildFrames, DARK_AT, END, type Frame, frameAt, IRIS_AT, TARGET_X } from './introMotion';
 
 const LETTERS: [string, number][] = [['S', 142], ['O', 287], ['U', 450], ['L', TARGET_X], ['T', 721], ['A', 868], ['N', 1032]];
@@ -13,6 +14,9 @@ const [RIM, RIM_R] = SHADE[SHADE.length - 1];
 const BULB_AT = 27;
 const BLOOM_R = 62;
 
+/** How far down the screen each stomp brings the paint. The last goes well past the foot, so all of it is covered. */
+const COATS = [0.1, 0.32, 0.58, 1.5];
+
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 const deg = (rad: number) => (rad * 180) / Math.PI;
 
@@ -24,7 +28,7 @@ function createRig(root: HTMLElement) {
         for (const k in attrs) el[part].setAttribute(k, String(attrs[k]));
     };
 
-    const svg = root.querySelector('svg')!;
+    const svg = root.querySelector<SVGSVGElement>('.intro-stage')!;
 
     return (f: Frame, t: number) => {
         set('lamp', { transform: `translate(${f.x} ${FLOOR - f.y}) rotate(${f.tilt})`, visibility: 'visible' });
@@ -88,6 +92,32 @@ function createRig(root: HTMLElement) {
     };
 }
 
+/** Sent on window when the light starts to open onto the page; not sent if the intro is skipped before that. */
+export const INTRO_OPENING = 'intro:opening';
+/** Sent on window once the intro has left the page. */
+export const INTRO_DONE = 'intro:done';
+
+/** Paint melting down the backdrop: each stomp sets it running further, fast at first and then oozing. */
+function createPaint(svg: SVGSVGElement, stomps: number[]) {
+    const { clientWidth: width, clientHeight: height } = svg;
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    const paths = [...svg.querySelectorAll('path')];
+    const layers = makeLayers(width, height);
+    return (t: number) => {
+        if (t < stomps[0]) return;
+        layers.forEach((strands, i) => {
+            for (const s of strands) {
+                s.y = HIDDEN;
+                stomps.forEach((at, n) => {
+                    const ran = Math.min(t, stomps[n + 1] ?? t) - at;
+                    if (ran > 0) s.y += (COATS[n] * height + s.lead - s.y) * (1 - Math.exp(-ran * s.pace));
+                });
+            }
+            paths[i].setAttribute('d', outline(strands));
+        });
+    };
+}
+
 // Switching language remounts the root layout; the intro belongs to the page load only.
 let played = false;
 
@@ -101,11 +131,17 @@ export default function Intro({ skip }: { skip: string }) {
     }, []);
 
     useEffect(() => {
+        if (done) window.dispatchEvent(new Event(INTRO_DONE));
+    }, [done]);
+
+    useEffect(() => {
         const root = ref.current;
         if (done || !root) return;
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
-        const frames = buildFrames();
+        const { frames, stomps } = buildFrames();
         const draw = createRig(root);
+        const melt = createPaint(root.querySelector<SVGSVGElement>('.intro-paint')!, stomps);
+        let opening = false;
         // Changes nothing by itself: it is the clock, which pauses with the tab and reports the end.
         const clock = root.animate([{ opacity: 1 }, { opacity: 1 }], END * 1000);
         clock.onfinish = finish;
@@ -113,6 +149,11 @@ export default function Intro({ skip }: { skip: string }) {
         const tick = () => {
             const t = Number(clock.currentTime ?? 0) / 1000;
             draw(frameAt(frames, t), t);
+            melt(t);
+            if (!opening && t >= IRIS_AT) {
+                opening = true;
+                window.dispatchEvent(new Event(INTRO_OPENING));
+            }
             raf = requestAnimationFrame(tick);
         };
         tick();
@@ -128,7 +169,11 @@ export default function Intro({ skip }: { skip: string }) {
     return (
         <div ref={ref} className="intro" onClick={finish}>
             <noscript><style>{'.intro{display:none!important}body{overflow:auto!important}'}</style></noscript>
-            <svg viewBox="0 0 1200 600" aria-hidden>
+            <svg className="paint intro-paint" preserveAspectRatio="none" aria-hidden>
+                <path className="paint-thin" />
+                <path />
+            </svg>
+            <svg className="intro-stage" viewBox="0 0 1200 600" aria-hidden>
                 <defs>
                     {/* Across a round bar or shade: lit from the upper left, with bounce light on the far edge. */}
                     <linearGradient id="in-shade" x1="0" y1="0" x2="0" y2="1">

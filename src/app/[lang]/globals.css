@@ -14,6 +14,7 @@
   --ink-2: #404040;
   --ink-3: #6b6b6b;
   --ink-4: #767676;
+  --paint: #ffd3df; /* the one colour the site is painted with */
 
   --display: var(--font-cinzel), 'Times New Roman', serif;
   --sans: var(--font-inter), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -519,7 +520,7 @@ main { min-height: 60vh; }
 .form-fine a { color: var(--ink); }
 
 /* Footer */
-.footer { background: var(--ink); color: #d4d4d4; margin-top: 60px; position: relative; z-index: 1; }
+.footer { background: var(--ink); color: #d4d4d4; position: relative; z-index: 1; }
 .footer-inner { max-width: var(--max); margin: 0 auto; padding: 60px var(--pad) 26px; }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; }
 @media (max-width: 760px) { .footer-grid { grid-template-columns: 1fr; gap: 28px; } }
@@ -552,13 +553,23 @@ main { min-height: 60vh; }
 
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
-/* Pictures stay black and white until pointed at; a project's own page shows it in colour. */
-:is(.hero-card-img, .feat-card-img, .proj-card-img) :is(img, video) { filter: grayscale(1); transition: filter .4s; }
-:is(.hero-card:hover, .feat-card:hover, .feat-card:focus-visible, .proj-card:hover, .proj-card:focus-visible) :is(img, video) { filter: none; }
+/* The page is black on white until the paint runs down behind it (components/Paint). */
+main { position: relative; isolation: isolate; }
+main > section {
+  padding-bottom: 80px;
+  /* Greys and rules that hold up on paint as well as on white. */
+  --ink-2: #2b2b2b; --ink-3: #454545; --ink-4: #505050;
+  --rule: rgb(0 0 0 / 0.14); --rule-2: rgb(0 0 0 / 0.3); --paper-3: rgb(0 0 0 / 0.07);
+}
+.paint { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.paint path { fill: var(--paint); }
+.paint .paint-thin { fill: color-mix(in srgb, var(--paint), #fff 52%); }
+:is(.hero-card-img, .feat-card-img, .proj-card-img) :is(img, video) { filter: grayscale(var(--grey, 1)); }
 
 /* Opening animation (components/Intro) */
 .intro { position: fixed; inset: 0; z-index: 2000; background: #fff; cursor: pointer; overflow: hidden; }
-.intro svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.intro-stage { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+.intro .paint { z-index: 0; }
 .intro-letter { font-family: var(--display); font-size: 170px; font-weight: 500; fill: #0a0a0a; }
 .intro-skip { position: absolute; right: 24px; bottom: 20px; padding: 8px 12px; font-size: 13px; color: #767676; }
 body:has(.intro) { overflow: hidden; }

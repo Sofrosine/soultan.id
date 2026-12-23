@@ -53,7 +53,8 @@ const SPRINGS: Record<Channel, [number, number]> = {
 };
 const REST = { reach: 80, lean: -8, pitch: -16, yaw: 20, letter: 1 };
 
-export function buildFrames(): Frame[] {
+/** The frames, and the moments the lamp comes down on the letter. */
+export function buildFrames(): { frames: Frame[]; stomps: number[] } {
     const cues: [number, Partial<Record<Channel, number>>][] = [];
     const flights: { up: number; land: number; x0: number; x1: number; y0: number; v0: number }[] = [];
     let x0 = 1430;
@@ -120,7 +121,7 @@ export function buildFrames(): Frame[] {
         }
         frames.push({ x, y, tilt, ...at });
     }
-    return frames;
+    return { frames, stomps: flights.filter((f) => f.x1 === TARGET_X).map((f) => f.land) };
 }
 
 export const frameAt = (frames: Frame[], t: number) => frames[Math.max(0, Math.min(frames.length - 1, Math.round(t / STEP)))];
