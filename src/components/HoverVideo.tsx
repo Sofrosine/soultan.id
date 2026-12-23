@@ -6,8 +6,7 @@ type Props = { src: string; poster: string; alt: string; style?: CSSProperties }
 
 /**
  * A project video that rests on its poster frame until the pointer (or keyboard focus) is on its card.
- * On the homepage several videos playing at once under the 3D scene halved its frame rate, and this
- * also leaves them undownloaded until wanted.
+ * Leaves the videos undownloaded until wanted.
  */
 export default function HoverVideo({ src, poster, alt, style }: Props) {
     const ref = useRef<HTMLVideoElement>(null);

@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
-import { Inter, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
+import { Cinzel, Inter } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import RouteProgress from '@/components/RouteProgress';
-import OceanBackground from '@/components/ocean/OceanBackground';
-import PageFrame from '@/components/PageFrame';
+import Intro from '@/components/Intro';
 import { getYearsOfExperience } from '@/lib/experience';
 import { alternates, baseUrl, isLocale, locales, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n';
@@ -20,19 +19,12 @@ const inter = Inter({
   display: 'swap',
 });
 
-const instrumentSerif = Instrument_Serif({
-  subsets: ['latin'],
-  weight: '400',
-  style: ['normal', 'italic'],
-  variable: '--font-instrument-serif',
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
+// block: the intro opens on these letters, so no flash of a fallback face.
+const cinzel = Cinzel({
   subsets: ['latin'],
   weight: ['400', '500'],
-  variable: '--font-jetbrains-mono',
-  display: 'swap',
+  variable: '--font-cinzel',
+  display: 'block',
 });
 
 type Props = {
@@ -100,16 +92,16 @@ export default async function RootLayout({ children, params }: Props) {
   return (
     <html
       lang={lang}
-      className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} scroll-smooth`}
+      className={`${inter.variable} ${cinzel.variable} scroll-smooth`}
     >
       <body>
-        <OceanBackground name={dict.meta.siteName} label={dict.loader.label} />
+        <Intro skip={dict.intro.skip} />
         <Suspense fallback={null}>
           <RouteProgress />
         </Suspense>
         <div className="app">
           <Header lang={lang} t={dict.nav} />
-          <main><PageFrame>{children}</PageFrame></main>
+          <main>{children}</main>
           <Footer t={dict.footer} />
         </div>
       </body>

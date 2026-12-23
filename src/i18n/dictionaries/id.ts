@@ -45,7 +45,7 @@ const id: Dictionary = {
     experience: {
         title: 'Pengalaman',
     },
-    loader: { label: 'Menyelam' },
+    intro: { skip: 'Lewati' },
     achievement: {
         title: 'Pencapaian',
         year: '2023',
@@ -126,7 +126,7 @@ const id: Dictionary = {
         direct: 'Langsung',
         location: 'Yogyakarta · Remote',
         rights: (year: number) => `© ${year} Soultan Muhammad Albar — Hak cipta dilindungi.`,
-        version: 'v2.0 · Tampilan editorial',
+        version: 'v3.0 · Hitam putih',
     },
 };
 

@@ -49,7 +49,7 @@ const en = {
     experience: {
         title: 'Experience',
     },
-    loader: { label: 'Diving in' },
+    intro: { skip: 'Skip' },
     achievement: {
         title: 'Achievement',
         year: '2023',
@@ -131,7 +131,7 @@ const en = {
         direct: 'Direct',
         location: 'Yogyakarta · Remote',
         rights: (year: number) => `© ${year} Soultan Muhammad Albar — All rights reserved.`,
-        version: 'v2.0 · Editorial revamp',
+        version: 'v3.0 · Black & white',
     },
 };
 

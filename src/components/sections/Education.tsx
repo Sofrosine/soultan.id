@@ -5,7 +5,7 @@ import type { Dictionary } from '@/i18n';
 /** Same rows as Experience. */
 const Education = ({ t }: { t: Dictionary['education'] }) => (
     <section id="education" className="exp">
-        <SectionLabel num="05" title={t.title} />
+        <SectionLabel title={t.title} />
 
         <div className="exp-list">
             {t.items.map((e, i) => (

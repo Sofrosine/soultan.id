@@ -7,7 +7,7 @@ type Props = { t: Dictionary['experience']; experiences: ExperienceItem[] };
 
 const Experience = ({ t, experiences }: Props) => (
     <section id="experience" className="exp">
-        <SectionLabel num="03" title={t.title} />
+        <SectionLabel title={t.title} />
 
         <div className="exp-list">
             {experiences.map((e, i) => (

@@ -121,12 +121,12 @@ export default async function ProjectDetailPage({ params }: Props) {
                 </aside>
 
                 <article className="detail-prose">
-                    <h2 className="prose-h"><span className="mono dim">§</span> {t.overview}</h2>
+                    <h2 className="prose-h">{t.overview}</h2>
                     <p className="prose-lede">{project.description}</p>
 
                     {project.features && project.features.length > 0 && (
                         <>
-                            <h2 className="prose-h"><span className="mono dim">§</span> {t.features}</h2>
+                            <h2 className="prose-h">{t.features}</h2>
                             <ul className="prose-list">
                                 {project.features.map((f, i) => (
                                     <li key={i}>
@@ -140,7 +140,7 @@ export default async function ProjectDetailPage({ params }: Props) {
 
                     {project.challenges && (
                         <>
-                            <h2 className="prose-h"><span className="mono dim">§</span> {t.challenges}</h2>
+                            <h2 className="prose-h">{t.challenges}</h2>
                             <p className="prose-q">{project.challenges}</p>
                         </>
                     )}

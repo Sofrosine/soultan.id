@@ -15,7 +15,7 @@ type Props = {
 
 const FeaturedWork = ({ lang, t, kinds, projects }: Props) => (
     <section id="projects" className="featured">
-        <SectionLabel num="06" title={t.title} />
+        <SectionLabel title={t.title} />
         <div className="feat-grid">
             {projects.slice(0, 4).map((p, i) => (
                 <Reveal key={p.slug} delay={i * 80}>

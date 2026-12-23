@@ -11,7 +11,7 @@ type Props = {
     alt: string;
     sizes: string;
     priority?: boolean;
-    /** Play the video only while its card is hovered or focused (the homepage, over the 3D scene). */
+    /** Play the video only while its card is hovered or focused. */
     hoverPlay?: boolean;
 };
 

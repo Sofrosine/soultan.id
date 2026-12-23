@@ -5,7 +5,7 @@ import { getYearsOfExperience } from '@/lib/experience';
 
 const About = ({ t }: { t: Dictionary['about'] }) => (
     <section id="about" className="about">
-        <SectionLabel num="01" title={t.title} />
+        <SectionLabel title={t.title} />
         <div className="about-grid about-solo">
             <Reveal className="about-prose">
                 <p>{t.body(getYearsOfExperience())}</p>

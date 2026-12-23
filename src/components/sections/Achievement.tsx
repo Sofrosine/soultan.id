@@ -5,7 +5,7 @@ import type { Dictionary } from '@/i18n';
 /** Same rows as Experience. */
 const Achievement = ({ t }: { t: Dictionary['achievement'] }) => (
     <section id="achievement" className="exp">
-        <SectionLabel num="04" title={t.title} />
+        <SectionLabel title={t.title} />
 
         <div className="exp-list">
             <Reveal className="exp-row">

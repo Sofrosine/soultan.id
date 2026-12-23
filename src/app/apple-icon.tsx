@@ -10,7 +10,7 @@ export default function AppleIcon() {
                 style={{
                     width: '100%',
                     height: '100%',
-                    background: '#f9f7f1',
+                    background: '#fff',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -20,12 +20,12 @@ export default function AppleIcon() {
                     style={{
                         width: 156,
                         height: 156,
-                        border: '4px solid #2a2520',
+                        border: '4px solid #000',
                         borderRadius: '50%',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: '#2a2520',
+                        color: '#000',
                         fontFamily: 'Georgia, "Times New Roman", serif',
                         fontStyle: 'italic',
                         fontSize: 70,
